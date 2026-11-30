@@ -166,11 +166,13 @@ Any normal (non-slash) message counts as engagement and tightens the cadence. Fi
 
 Live on the ZAO VPS as a systemd `--user` service. Ops:
 
+Set `VPS_HOST` (the VPS address) and `FARSCOUT_DIR` (the checkout path) in your shell first; see docs/OPERATIONS.md.
+
 ```bash
 ssh zaal@"$VPS_HOST"                         # key: ~/.ssh/id_ed25519
 systemctl --user status farscout.service       # state
 journalctl --user -u farscout.service -f       # logs
-# deploy a pushed change (set FARSCOUT_DIR to the checkout path first):
+# deploy a pushed change:
 cd "$FARSCOUT_DIR" && git pull && systemctl --user restart farscout.service
 ```
 

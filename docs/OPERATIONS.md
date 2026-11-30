@@ -12,6 +12,8 @@ Running, deploying, and debugging farscout in production. Current production is 
 
 ## Day-to-day commands
 
+Commands below use two shell variables. Set `VPS_HOST` (the VPS address, from your ssh config) and `FARSCOUT_DIR` (the checkout path above) in your shell first.
+
 ```bash
 # is it alive?
 ssh zaal@"$VPS_HOST" 'systemctl --user is-active farscout.service'
@@ -32,8 +34,6 @@ ssh zaal@"$VPS_HOST" 'systemctl --user restart farscout.service'
 ## Deploy a change
 
 Code lives in git. Push to `main`, then on the VPS:
-
-Set `VPS_HOST` (the VPS address, from your ssh config) and `FARSCOUT_DIR` (the checkout path above) in your shell first.
 
 ```bash
 ssh zaal@"$VPS_HOST" "set -e
@@ -64,7 +64,7 @@ After=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=%h/farscout
+WorkingDirectory=<farscout checkout on the VPS>
 ExecStart=/usr/bin/env node index.js
 Restart=on-failure
 RestartSec=10
