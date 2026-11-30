@@ -24,7 +24,7 @@ Notable changes to farscout. Dates are when the work landed on `main`. Newest fi
 - **Jina grounding.** Web search + page reading via Jina (`s.jina.ai`/`r.jina.ai`), replacing fragile DuckDuckGo scraping.
 - **Novelty triage.** `lib/triage.js` scores topics by traction + novelty before researching.
 - **OpenRouter hardening.** Detect HTTP-200-with-`{error:429}` body; rotate + retry the free-model pool. Refreshed live model list.
-- **Deployed to VPS.** systemd `--user` service on `187.77.3.104`, 24/7, linger + auto-restart. Verified live end-to-end.
+- **Deployed to VPS.** systemd `--user` service on the ZAO VPS, 24/7, linger + auto-restart. Verified live end-to-end.
 
 ## 2026-05-29
 

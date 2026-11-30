@@ -167,11 +167,11 @@ Any normal (non-slash) message counts as engagement and tightens the cadence. Fi
 Live on the ZAO VPS as a systemd `--user` service. Ops:
 
 ```bash
-ssh zaal@<the ZAO VPS>                         # key: ~/.ssh/id_ed25519
+ssh zaal@"$VPS_HOST"                         # key: ~/.ssh/id_ed25519
 systemctl --user status farscout.service       # state
 journalctl --user -u farscout.service -f       # logs
-# deploy a pushed change:
-cd <farscout checkout on the VPS> && git pull && systemctl --user restart farscout.service
+# deploy a pushed change (set FARSCOUT_DIR to the checkout path first):
+cd "$FARSCOUT_DIR" && git pull && systemctl --user restart farscout.service
 ```
 
 `loginctl enable-linger root` is set so it survives reboots; `Restart=on-failure` auto-recovers crashes. Reasoning is OpenRouter (cloud) - no Ollama on the box.
@@ -233,7 +233,7 @@ Ranked by leverage. All free unless noted.
 - **Hub fallback shipped OFF** - NodeRPC/Pinata/hoyt all unreachable in 2026; wired but gated behind `HUB_URL` rather than faking a working integration.
 
 **Gotchas / friction (so you don't re-discover them):**
-- **Run tests on the VPS (Node 22), not a Node 23 mac.** discord.js's bundled undici throws `util.deepClone is not a function` / `GatewayIntentBits not found` on Node 23, which breaks any test that imports a discord-touching module. `ssh zaal@<the ZAO VPS> 'cd <farscout checkout on the VPS> && node --test'` is the source of truth.
+- **Run tests on the VPS (Node 22), not a Node 23 mac.** discord.js's bundled undici throws `util.deepClone is not a function` / `GatewayIntentBits not found` on Node 23, which breaks any test that imports a discord-touching module. `ssh zaal@"$VPS_HOST" "cd '$FARSCOUT_DIR' && node --test"` is the source of truth.
 - **`saveCadence`/`memory.persist` mkdir the `state/` dir** - a fresh clone has no `state/`; without the mkdir the process crashed on first write (fixed, but if you add a new state file, keep the pattern).
 - **One bot instance per token** - running farscout locally + on the VPS with the same `DISCORD_TOKEN` makes them fight over the Discord gateway. Pick one.
 - **Slash commands**: per-guild register is instant; global (DM/user-install) takes ~1h to propagate and needs User Install enabled.
@@ -242,7 +242,7 @@ Ranked by leverage. All free unless noted.
 
 **Live verify after any change:**
 ```bash
-ssh zaal@<the ZAO VPS> 'cd <farscout checkout on the VPS> && git pull && node --test && systemctl --user restart farscout.service && sleep 6 && systemctl --user is-active farscout.service'
+ssh zaal@"$VPS_HOST" "cd '$FARSCOUT_DIR' && git pull && node --test && systemctl --user restart farscout.service && sleep 6 && systemctl --user is-active farscout.service"
 ```
 
 ---

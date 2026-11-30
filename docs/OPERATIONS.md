@@ -14,41 +14,43 @@ Running, deploying, and debugging farscout in production. Current production is 
 
 ```bash
 # is it alive?
-ssh zaal@<the ZAO VPS> 'systemctl --user is-active farscout.service'
+ssh zaal@"$VPS_HOST" 'systemctl --user is-active farscout.service'
 
 # full status + uptime + restart count
-ssh zaal@<the ZAO VPS> 'systemctl --user status farscout.service'
+ssh zaal@"$VPS_HOST" 'systemctl --user status farscout.service'
 
 # tail logs live
-ssh zaal@<the ZAO VPS> 'journalctl --user -u farscout.service -f'
+ssh zaal@"$VPS_HOST" 'journalctl --user -u farscout.service -f'
 
 # last 50 log lines
-ssh zaal@<the ZAO VPS> 'journalctl --user -u farscout.service -n 50 --no-pager'
+ssh zaal@"$VPS_HOST" 'journalctl --user -u farscout.service -n 50 --no-pager'
 
 # restart
-ssh zaal@<the ZAO VPS> 'systemctl --user restart farscout.service'
+ssh zaal@"$VPS_HOST" 'systemctl --user restart farscout.service'
 ```
 
 ## Deploy a change
 
 Code lives in git. Push to `main`, then on the VPS:
 
+Set `VPS_HOST` (the VPS address, from your ssh config) and `FARSCOUT_DIR` (the checkout path above) in your shell first.
+
 ```bash
-ssh zaal@<the ZAO VPS> 'set -e
-  cd <farscout checkout on the VPS>
+ssh zaal@"$VPS_HOST" "set -e
+  cd '$FARSCOUT_DIR'
   git fetch -q origin && git checkout -q main && git pull -q --ff-only
   npm install --no-audit --no-fund   # only if deps changed
   node --test                        # VERIFY: must be green (Node 22)
   systemctl --user restart farscout.service
   sleep 6
   systemctl --user is-active farscout.service
-  systemctl --user show farscout.service -p NRestarts --value'
+  systemctl --user show farscout.service -p NRestarts --value"
 ```
 
 One-liner live-verify after any change:
 
 ```bash
-ssh zaal@<the ZAO VPS> 'cd <farscout checkout on the VPS> && git pull && node --test && systemctl --user restart farscout.service && sleep 6 && systemctl --user is-active farscout.service'
+ssh zaal@"$VPS_HOST" "cd '$FARSCOUT_DIR' && git pull && node --test && systemctl --user restart farscout.service && sleep 6 && systemctl --user is-active farscout.service"
 ```
 
 ## The systemd unit
@@ -62,7 +64,7 @@ After=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=<farscout checkout on the VPS>
+WorkingDirectory=%h/farscout
 ExecStart=/usr/bin/env node index.js
 Restart=on-failure
 RestartSec=10
@@ -79,8 +81,8 @@ After editing the unit: `systemctl --user daemon-reload && systemctl --user rest
 `.env` lives at `<farscout checkout on the VPS>/.env` (gitignored, never committed). To add/rotate a value without it landing in your shell history or chat, pipe over stdin:
 
 ```bash
-echo "OPENROUTER_API_KEY=sk-..." | ssh zaal@<the ZAO VPS> \
-  'cd <farscout checkout on the VPS> && sed -i "/^OPENROUTER_API_KEY=/d" .env && cat >> .env && systemctl --user restart farscout.service'
+echo "OPENROUTER_API_KEY=sk-..." | ssh zaal@"$VPS_HOST" \
+  "cd '$FARSCOUT_DIR' && sed -i '/^OPENROUTER_API_KEY=/d' .env && cat >> .env && systemctl --user restart farscout.service"
 ```
 
 ## Health checks
@@ -90,7 +92,7 @@ echo "OPENROUTER_API_KEY=sk-..." | ssh zaal@<the ZAO VPS> \
 | Service up | `systemctl --user is-active farscout.service` | `active` |
 | Not crash-looping | `systemctl --user show farscout.service -p NRestarts --value` | low + stable |
 | Memory | `systemctl --user show farscout.service -p MemoryCurrent --value` | ~40MB |
-| Tests | `cd <farscout checkout on the VPS> && node --test` | all pass |
+| Tests | `cd "$FARSCOUT_DIR" && node --test` | all pass |
 | Boot errors | `journalctl --user -u farscout.service --since "1 min ago" | grep -i error` | empty |
 
 ## Local run (mac)
@@ -119,7 +121,7 @@ Runs one research cycle and prints findings to the console. Good for testing eng
 Everything is in git. To revert to a prior known-good commit:
 
 ```bash
-ssh zaal@<the ZAO VPS> 'cd <farscout checkout on the VPS> && git checkout <good-sha> && systemctl --user restart farscout.service'
+ssh zaal@"$VPS_HOST" "cd '$FARSCOUT_DIR' && git checkout <good-sha> && systemctl --user restart farscout.service"
 # then fix forward on main and redeploy
 ```
 
