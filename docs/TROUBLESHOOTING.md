@@ -64,7 +64,9 @@ Exa key invalid (falls through), Jina rate-limited, and DuckDuckGo markup change
 
 ## When all else fails
 
+Set `VPS_HOST` and `FARSCOUT_DIR` first (see docs/OPERATIONS.md).
+
 ```bash
-ssh zaal@31.97.148.88 'journalctl --user -u farscout.service -n 100 --no-pager'
+ssh zaal@"$VPS_HOST" 'journalctl --user -u farscout.service -n 100 --no-pager'
 ```
 The stack trace usually names the module. Then read that module's section in `docs/API.md`.
