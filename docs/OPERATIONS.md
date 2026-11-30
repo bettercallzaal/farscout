@@ -118,10 +118,10 @@ Runs one research cycle and prints findings to the console. Good for testing eng
 
 ## Rollback
 
-Everything is in git. To revert to a prior known-good commit:
+Everything is in git. To revert to a prior known-good commit: set `GOOD_SHA` to that commit first.
 
 ```bash
-ssh zaal@"$VPS_HOST" "cd '$FARSCOUT_DIR' && git checkout <good-sha> && systemctl --user restart farscout.service"
+ssh zaal@"$VPS_HOST" "cd '$FARSCOUT_DIR' && git checkout $GOOD_SHA && systemctl --user restart farscout.service"
 # then fix forward on main and redeploy
 ```
 
